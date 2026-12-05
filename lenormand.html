@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雷諾曼每日抽牌｜綺姐命理室</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f7f5f0;color:#263349;font:16px/1.75 system-ui,sans-serif}
+main,nav{max-width:690px;margin:auto;padding:18px}nav a{color:#385367}header{text-align:center;background:#1f354e;color:#fff;border-bottom:3px solid #b6a176;padding:28px 16px}h1,h2,p{margin:.35em 0}
+header small{color:#e8d5a6;letter-spacing:.15em}time{color:#dfd2af}.draw-panel{background:white;border:1px solid #e3dccd;border-radius:18px;text-align:center;padding:24px 16px}
+button,.cta{font:inherit;color:white;background:#476476;border:0;border-radius:8px;padding:10px 20px;cursor:pointer}.cta{display:inline-block;background:#766448;text-decoration:none;margin-top:14px;text-align:center}
+#back{display:block;margin:0 auto 16px;width:144px;aspect-ratio:2/3;border:5px double #e1cea0;background:#223a54;color:#e1cea0;font:28px Georgia,serif;box-shadow:0 8px 20px #20374c30}
+#back.revealed{background:#f8f1df;color:#263c54;font:700 20px system-ui}.result{margin-top:18px;text-align:left;border-top:1px solid #ddd2ba;padding-top:14px}
+details{margin-top:17px}summary{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #ab8c47;outline-offset:3px}
+</style>
+<nav><a href="./">返回綺姐命理室</a></nav>
+<header><small>QIJIE FORTUNE STUDIO</small><h1>雷諾曼每日抽牌</h1><p>今天有什麼值得我留意？</p><time id="today"></time></header>
+<main><section class="draw-panel" aria-label="每日抽牌">
+<button type="button" id="back" aria-label="翻開今日的雷諾曼牌">✦</button>
+<button type="button" id="draw">免費抽今天的一張牌</button>
+<p>每天一張牌，同一天回來仍可查看結果。</p>
+<section class="result" id="result" hidden aria-live="polite"><h2 id="card"></h2><p id="reading"></p>
+<a class="cta" href="https://line.me/R/ti/p/@589exebg">預約一對一真人付費解析</a></section>
+</section><details><summary>歷史紀錄</summary><p id="empty">目前還沒有抽牌紀錄。</p><ul id="history"></ul></details></main>
+<script>
+const deck = [["騎士","消息與邀約較多，有興趣的事可以及早回覆。"],["幸運草","容易碰到小機會，遇到合適的就先試一步。"],["船","適合探索新方向，先蒐集外地或新領域的資訊。"],["房子","把時間留給家人，也可以處理一件擱置的家務。"],["樹","適合穩定累積，維持一個對自己有益的習慣。"],["雲","資訊還可能變動，做決定前先確認細節。"],["蛇","事情可能比表面複雜，涉及合作時問清楚條件。"],["棺材","適合替一件事收尾，給自己一點轉換的時間。"],["花束","留意身邊傳來的好意，收到邀請或稱讚可以大方回應。"],["鐮刀","安排可能突然改變，先確認影響再採取行動。"],["鞭子","同一件事容易反覆討論，試著說出真正卡住的地方。"],["鳥","訊息和對話變多，重要內容在聊完後再核對。"],["小孩","適合用簡單的方式試一件新事，做過再調整。"],["狐狸","工作安排值得多看一眼，尤其是分工和口頭承諾。"],["熊","資源與責任是今日重點，先分清楚哪些事由你決定。"],["星星","容易整理出方向，挑一個想做到的目標排出第一步。"],["鸛","行程或做法有調整的空間，看看哪個安排需要更新。"],["狗","可以找信得過的人商量，也留意朋友主動提供的支持。"],["高塔","正式流程或文件值得留心，先確認規定和期限。"],["花園","適合參加聚會、互動或分享作品，有機會認識新朋友。"],["山","進度可能受阻，先推進手上做得到的部分。"],["岔路","可能要在幾個選項中取捨，先寫下最重要的條件。"],["老鼠","瑣事容易吃掉精力，先找出最讓你分心的一件事。"],["愛心","適合表達關心，也可以安排一點時間做喜歡的事。"],["戒指","留意約定與合作，答應前先確認彼此的責任。"],["書","適合學習和查資料，遇到疑問可以多問一句。"],["信","可能收到文字通知，送出資料前再看一遍日期與附件。"],["男士","留意今天往來的一位男性，從實際對話理解對方的想法。"],["女士","留意今天往來的一位女性，從實際對話理解對方的想法。"],["百合","事情適合慢慢談，也可以聽聽有經驗的人怎麼看。"],["太陽","適合主動提出想法，或讓做好的成果被看見。"],["月亮","感受與靈感較鮮明，可以寫下今天最有感的一件事。"],["鑰匙","容易找到解法，先做最能推進問題的那一步。"],["魚","留意收支或資源流動，整理待確認的款項。"],["錨","適合維持原有節奏，把一件重要的事做完。"],["十字架","責任感可能較重，先把責任與期限分清楚。"]];
+const get = id => document.getElementById(id);
+const parts = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+const date = ['year','month','day'].map(type=>parts.find(part=>part.type===type).value).join('-');
+get('today').textContent = date.replaceAll('-','／') + '（台北時間）';
+const prefix = 'qijie-daily-card:';
+const legacyDate = new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+let history = {};
+try {
+  history = JSON.parse(localStorage.getItem('qijie-lenormand-history') || '{}') || {};
+  const saved = localStorage.getItem(prefix + legacyDate);
+  if (history[date] === undefined && saved !== null && /^\d+$/.test(saved) && deck[Number(saved)]) history[date] = Number(saved);
+} catch {}
+function renderHistory() {
+  const rows = Object.entries(history).filter(([day,index])=>/^\d{4}-\d{2}-\d{2}$/.test(day) && Number.isInteger(index) && deck[index]).sort((a,b)=>b[0].localeCompare(a[0]));
+  get('empty').hidden = rows.length > 0;
+  get('history').replaceChildren(...rows.map(([day,index])=>{
+    const item = document.createElement('li');
+    item.textContent = day + '｜' + deck[index][0];
+    return item;
+  }));
+}
+function show(index) {
+  const [card, reading] = deck[index];
+  get('card').textContent = card;
+  get('reading').textContent = reading;
+  get('back').textContent = card;
+  get('back').classList.add('revealed');
+  get('back').setAttribute('aria-label','今日抽到：' + card);
+  get('draw').textContent = '查看今日抽牌';
+  get('result').hidden = false;
+}
+function draw() {
+  const index = Number.isInteger(history[date]) && deck[history[date]] ? history[date] : Math.floor(Math.random() * deck.length);
+  history[date] = index;
+  try { localStorage.setItem('qijie-lenormand-history',JSON.stringify(history)); } catch {}
+  show(index);
+  renderHistory();
+}
+get('draw').addEventListener('click',draw);
+get('back').addEventListener('click',draw);
+renderHistory();
+</script></html>

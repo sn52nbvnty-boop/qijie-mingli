@@ -255,6 +255,8 @@ body.result .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))} /
 #resultView .sub-h{font-family:var(--serif);color:var(--ink);font-weight:700;border-top:1px solid var(--sep);margin:24px -24px 14px;padding-top:22px}
 footer{color:var(--sub)}
 @media (max-width:360px){.cycle .s{font-size:13px}.g5 .gv{font-size:20px}}
+
+html,body{background:#fff!important;color:#1b1b1b!important}header{background:#fff!important;color:#202020!important;border:1px solid #d9ded8;border-bottom:3px solid #a89670;border-radius:18px}header .brand,header .sub{color:#202020!important}.card{background:#fff!important;color:#1b1b1b;border:1px solid #e0e4df}.btn:not(.ghost){background:#496052!important;color:white!important}.btn.ghost{color:#2f4738!important;border-color:#9aa99e!important}.card :is(h2,h3){color:#202020!important}
 </style>
 </head>
 <body><nav style="max-width:760px;margin:16px auto;padding:0 20px"><a href="./">返回綺姐命理室首頁</a></nav>
@@ -269,7 +271,7 @@ footer{color:var(--sub)}
   <!-- ═══ 輸入 ═══ -->
   <section id="formView">
     <div class="card">
-      <h2>免費測算</h2>
+      <h2>九宮・太乙姓名學｜免費解析</h2>
       <div class="lead">輸入姓名與生日，馬上看你的<b>生命密碼五個數字</b>、<b>個性總結</b>、<b>名字缺了哪顆主星</b>，和<b>今年的流年運勢</b>。</div>
       <label class="f" for="name">姓名（請輸入身分證上的繁體字）</label>
       <div class="namerow">
@@ -365,7 +367,7 @@ footer{color:var(--sub)}
       <div class="ico c1" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M12 9v11M4 13h16M12 9c-2-4-6-4-6-1.5S10 9 12 9Zm0 0c2-4 6-4 6-1.5S14 9 12 9Z"/></svg></div><h2>預約完整解析</h2>
       <div class="promo" id="promo" hidden></div>
       <label class="f" for="ask" style="margin-top:0">想問老師的問題（選填）</label>
-      <textarea id="ask" rows="3" maxlength="200" placeholder="例如：今年適合換工作嗎？&#10;選視訊方案的話，也可以寫方便的時段"></textarea>
+      <textarea id="ask" rows="3" maxlength="200" placeholder="例如：今年適合換工作嗎？&#10;想深入了解哪一個部分？"></textarea>
       <div class="note" style="text-align:right;margin-top:4px"><span id="askN">0</span> / 200 字，會跟你的資料一起傳給老師</div>
       <div class="plans" id="plans"></div>
       <div class="paywith" id="payWith" hidden></div>
@@ -799,7 +801,7 @@ function setLine(a, text){
   $("lineNote").textContent = href ? (/^@/.test((C["LINE ID"] || "").trim()) ? "會開啟 LINE 並自動帶入你的資料" : "加入好友後，把剛剛複製的資料貼給老師") : BACK_TO_LINE;
 }
 function renderPlans(){
-  var plans = C.方案 || [];
+  var plans = [{名稱:"九宮・太乙姓名學完整報告",價格:"NT$ 499",說明:"線上結帳準備中，可先透過官方 LINE 洽詢。",內容:["完整九宮姓名排盤","生命密碼與流年解析","納音與姓名磁場解析"]}];
   $("plans").innerHTML = plans.map(function(p, i){
     var price = p.價格 ? '<div class="pp">' + esc(p.價格) + "</div>" : '<div class="pp tbd">' + esc(C.價格未定文字 || "") + "</div>";
     return '<div class="plan' + (p.標籤 ? " hot" : "") + '">' + (p.標籤 ? '<span class="tag">' + esc(p.標籤) + "</span>" : "") +
@@ -875,9 +877,7 @@ window.addEventListener("popstate", function(e){ if (!$("resultView").hidden && 
 // ══════════ 手機底部預約列：往下捲才出現、看到方案區就隱藏、可關閉 ══════════
 var barClosed = false;
 (function(){
-  var p = (C.方案 || []).filter(function(x){ return x.價格; })[0];
-  if (p) $("barSub").textContent = p.名稱 + " " + p.價格;
-  else if (C.交付時間) $("barSub").textContent = C.交付時間 + "傳給你";
+  $("barSub").textContent = "完整報告 NT$ 499";
 })();
 function updateBar(){
   var bar = $("bar"), pc = $("planCard"); if (!bar || !pc) return;
